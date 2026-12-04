@@ -1,6 +1,6 @@
 # Changelog
 
-One entry per commit, newest first. Versions start at 0.0.1 for the initial commit and are assigned retroactively from the diffs. The latest one is also `mod_version` in `mod/gradle.properties`. The bump follows how much the commit changed:
+One entry per commit, newest first. Versions start at 0.0.1 for the initial commit and are assigned retroactively from the diffs. The latest one is also `mod_version` in `mod/gradle.properties`. An entry marked **Unreleased** is still open: it collects several commits, each adding a bullet, and gets its date when it ships. The bump follows how much the commit changed:
 
 - **Minor** (0.x.0): a new feature, screen, system or content batch.
 - **Patch** (0.0.x): a fix, retune, chore or small tweak.
