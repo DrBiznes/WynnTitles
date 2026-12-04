@@ -11,8 +11,8 @@ Catalog size is noted where it changed (achievements / points earned, shop items
 
 ---
 
-## 0.21.4 · 2026-12-04
-**Northern Veil is now Nessak Veil**
+## 0.21.4 · Unreleased
+**Small adjustments**
 
 - The animated shop style **Northern Veil** is renamed **Nessak Veil**. Its look and price are unchanged, and players who already bought it keep it.
 - `mod_version` goes from 0.21.3 to 0.21.4.
