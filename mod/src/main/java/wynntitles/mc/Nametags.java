@@ -84,7 +84,7 @@ public final class Nametags {
 
 		UUID uuid = WynnTitlesConfig.get().previewOwnTitleOnEveryone
 				? Mc.client().getUser().getProfileId()
-				: player.getUUID();
+				: lookupUuid(player);
 		Title title = WynnTitles.titles().get(uuid);
 		if (title == null) {
 			return;
@@ -153,6 +153,17 @@ public final class Nametags {
 		}
 		// With no title to show, forcing the nametag would only show the name the player turned off.
 		return WynnTitles.titles().get(Mc.client().getUser().getProfileId()) != null;
+	}
+
+	/**
+	 * Wynncraft shows players from other worlds ("ghosts", e.g. at world events)
+	 * with their UUID rewritten to version 2; Wynntils maps it back to the real
+	 * one, as it does for its own badges. Wynntils rewrites every non-version-4
+	 * UUID, so only hand it the version 2 ones: offline (version 3) UUIDs stay put.
+	 */
+	private static UUID lookupUuid(AbstractClientPlayer player) {
+		UUID uuid = player.getUUID();
+		return uuid.version() == 2 ? Models.Player.getUserUUID(player) : uuid;
 	}
 
 	private static boolean wynntilsShowsOwnName() {

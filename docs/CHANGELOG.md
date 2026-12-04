@@ -11,6 +11,12 @@ Catalog size is noted where it changed (achievements / points earned, shop items
 
 ---
 
+## 0.21.3 · 2026-12-04
+**Titles on players from other worlds**
+
+- Players Wynncraft shows from other worlds (at world events, for example) arrive with a rewritten UUID, so their titles were looked up under the wrong UUID and never showed. Titles now use the real UUID from Wynntils, the same one it uses for its donator badges.
+- `mod_version` goes from 0.21.2 to 0.21.3.
+
 ## 0.21.2 · 2026-11-25
 **Show your own title**
 
