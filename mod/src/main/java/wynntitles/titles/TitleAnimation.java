@@ -35,7 +35,8 @@ public enum TitleAnimation {
 	COALESCE("Coalesce", "scattered letters meeting and swapping colors", 4600, true),
 	KALEIDO("Kaleido", "mirrored rings of color melting into each other", 4200, true),
 	LULLABY("Lullaby", "colors rocking gently back and forth", 7000, true),
-	VIGIL("Vigil", "letters falling until one burns alone, then relights the word", 6000, true);
+	VIGIL("Vigil", "letters falling until one burns alone, then relights the word", 6000, true),
+	BREACH("Breach", "a titan rising out of a swirling portal and flinging its arms wide", 6400, true);
 
 	public final String id;
 	public final String label;

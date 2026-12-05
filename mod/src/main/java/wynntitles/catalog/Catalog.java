@@ -125,6 +125,7 @@ public record Catalog(String version, List<Achievement> achievements, List<ShopI
 			String statistic,
 			String raidName,
 			List<String> raidNames,
+			String worldEventName,
 			String dungeonName,
 			List<String> dungeonNames,
 			String professionName,

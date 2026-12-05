@@ -8,6 +8,7 @@ import com.wynntils.handlers.chat.event.ChatMessageEvent;
 import com.wynntils.handlers.chat.type.RecipientType;
 import com.wynntils.handlers.scoreboard.event.ScoreboardUpdatedEvent;
 import com.wynntils.models.activities.discoveries.DiscoveryInfo;
+import com.wynntils.models.activities.event.AnnihilationEvent;
 import com.wynntils.models.activities.type.DiscoveryType;
 import com.wynntils.models.character.type.CharacterGamemode;
 import com.wynntils.models.character.type.ClassType;
@@ -57,6 +58,7 @@ public final class WynntilsDetectors {
 	private static final PlayerProfile PROFILE = new PlayerProfile();
 	private static final RaidDetector RAIDS = new RaidDetector();
 	private static final LastStandDetector LAST_STAND = new LastStandDetector();
+	private static final WorldEventDetector WORLD_EVENTS = new WorldEventDetector();
 	private static final LiveCompletions LIVE = new LiveCompletions();
 	/** Set by create, for rescanDiscoveries. */
 	private static volatile DiscoveryScans discoveryScans;
@@ -67,7 +69,7 @@ public final class WynntilsDetectors {
 
 	/** Objects that listen for Wynntils events; register them once Wynntils has started. */
 	public static List<Object> eventListeners() {
-		return List.of(RAIDS, LAST_STAND, new CompletionChat());
+		return List.of(RAIDS, LAST_STAND, WORLD_EVENTS, new CompletionChat());
 	}
 
 	/** Only INFO counts: it is the channel Wynncraft uses for these, and players cannot type in it. */
@@ -140,6 +142,7 @@ public final class WynntilsDetectors {
 		detectors.put("quest", new QuestDetector());
 		detectors.put("raid", RAIDS);
 		detectors.put("raidLastStanding", LAST_STAND);
+		detectors.put("worldEvent", WORLD_EVENTS);
 		detectors.put("dungeon", detector(WynntilsDetectors::dungeon, WynntilsDetectors::dungeonProgress));
 		detectors.put("dungeonSet", detector(WynntilsDetectors::dungeonSet, WynntilsDetectors::dungeonSetProgress));
 		detectors.put("characterRoster",
@@ -791,6 +794,44 @@ public final class WynntilsDetectors {
 			}
 			JsonObject evidence = new JsonObject();
 			evidence.addProperty("source", thisSession >= onAccount ? "raidEvent" : "wynncraftApi");
+			evidence.addProperty("completions", completions);
+			return evidence;
+		}
+	}
+
+	/**
+	 * Major world events won since the game started. Wynntils posts a completion
+	 * only for Annihilation, and only to players inside the event radius when it
+	 * ends. The Wynncraft API counts world events but not which ones, so earlier
+	 * wins never count and a win is lost if the game closes before the claim.
+	 */
+	private static final class WorldEventDetector implements Detector {
+		private static final String ANNIHILATION = "annihilation";
+		private final Map<String, Integer> completedThisSession = new ConcurrentHashMap<>();
+
+		@SubscribeEvent
+		public void onAnnihilationCompleted(AnnihilationEvent.Completed event) {
+			completedThisSession.merge(ANNIHILATION, 1, Integer::sum);
+		}
+
+		@Override
+		public boolean supports(Trigger trigger) {
+			return key(trigger.worldEventName()).equals(ANNIHILATION);
+		}
+
+		@Override
+		public String progress(Trigger trigger) {
+			return count(completedThisSession.getOrDefault(key(trigger.worldEventName()), 0), trigger.amount(), "wins");
+		}
+
+		@Override
+		public JsonObject check(Trigger trigger) {
+			int completions = completedThisSession.getOrDefault(key(trigger.worldEventName()), 0);
+			if (completions < trigger.amount()) {
+				return null;
+			}
+			JsonObject evidence = new JsonObject();
+			evidence.addProperty("source", "worldEventCompleted");
 			evidence.addProperty("completions", completions);
 			return evidence;
 		}

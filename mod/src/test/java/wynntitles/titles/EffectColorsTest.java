@@ -381,6 +381,43 @@ class EffectColorsTest {
 	}
 
 	@Test
+	void breachRisesFromTheMiddleThenFlingsOutEachArm() {
+		TitleEffect effect = new TitleEffect("gradient", List.of("#B57BFF", "#E2B8FF", "#FF5A4E", "#FF9A66"), null, true, 0,
+				TitleAnimation.BREACH.id);
+		String word = "Annihilator";
+		int n = word.length(), mid = n / 2;
+		int beat = TitleAnimation.BREACH.defaultCycleMs;
+		long start = T0 - T0 % beat;
+		for (int round = 0; round < 3; round++, start += beat) {
+			long at = start;
+			java.util.function.IntFunction<EffectColors.Letter[]> frame = pct -> EffectColors.letters(effect, n, at + (long) beat * pct / 100);
+			assertTrue(Arrays.stream(frame.apply(10)).noneMatch(EffectColorsTest::red), "only the portal at first");
+			EffectColors.Letter[] risen = frame.apply(41);
+			assertTrue(red(risen[mid]), "risen from the middle");
+			assertFalse(red(risen[0]) || red(risen[n - 1]), "arms still in the portal");
+			EffectColors.Letter[] leftOut = frame.apply(57);
+			assertTrue(red(leftOut[0]), "left arm out");
+			assertFalse(red(leftOut[n - 1]), "right arm not yet");
+			assertTrue(Arrays.stream(frame.apply(80)).allMatch(EffectColorsTest::red), "fully out");
+			assertTrue(Arrays.stream(frame.apply(99)).noneMatch(EffectColorsTest::red), "sunk back into the portal");
+			int boldFrames = 0;
+			for (int pct = 0; pct < 100; pct++) {
+				assertTrue(Arrays.stream(frame.apply(pct)).allMatch(l -> l.glyph() == EffectColors.Glyph.PLAIN), "never scrambled");
+				long bold = Arrays.stream(frame.apply(pct)).filter(EffectColors.Letter::bold).count();
+				assertTrue(bold <= 1, "one hand at a time at " + pct + "%");
+				boldFrames += bold > 0 ? 1 : 0;
+			}
+			assertTrue(boldFrames > 0, "the hands should swing bold");
+		}
+		assertEquals(1, EffectColors.colors(effect, 1, T0).length);
+	}
+
+	/** Annie's reds and the white-hot hand lean red; the portal's purples and sparks lean blue. */
+	private static boolean red(EffectColors.Letter letter) {
+		return (letter.color() >> 16 & 0xFF) > (letter.color() & 0xFF);
+	}
+
+	@Test
 	void oculusOpensFromTheMiddleGlancesThenShuts() {
 		TitleEffect effect = new TitleEffect("gradient", List.of("#C9A2FF", "#E8D0FF", "#7CE8E0"), null, true, 0, TitleAnimation.OCULUS.id);
 		int beat = TitleAnimation.OCULUS.defaultCycleMs;

@@ -186,6 +186,14 @@ A wording change costs a few minutes of delay and never a wrong unlock, so it ne
 - **Missed wins:** a party member outside the raid shows as alive and blocks the unlock. A win needs Wynntils' Track Raids and Query Party Members options, both on by default. A nicknamed teammate's row does not parse, which blocks the unlock rather than risking a wrong one.
 - **No fallback:** the API has no such record, so a game closed before the claim succeeds loses the win.
 
+## World events
+
+`worldEvent` is not chat based either. Wynntils' `WorldEventModel` posts `AnnihilationEvent.Completed` when "Event Completed" arrives while Annihilation is the player's current event, which it only sets once the player is inside the radius around the Corruption Portal. `WorldEventDetector` counts those wins for the session.
+
+- **Annihilation only:** Wynntils has no completion event for other world events, and matching "Event Completed" ourselves would mean owning a chat pattern and racing Wynntils' handler, which clears the current event when it sees the line. Smaller events count toward the `worldEvents` statistic. If Wynncraft adds another major event and Wynntils gives it an event, add its name to `worldEvents` in `catalog.go` and a listener to the detector.
+- **No fallback:** the API counts world events but not which ones, so a game closed before the claim succeeds loses the win.
+- **Wynntils bug:** its "Event Failed" branch clears the current event before reading its name, so `AnnihilationEvent.Failed` never fires. We do not listen for it.
+
 ## Limitations
 
 - **Hidden API data:** a player who hides quest data would only unlock quests finished from now on, never their past ones. If that matters later, add one scan that runs only when the API returns no quest data.

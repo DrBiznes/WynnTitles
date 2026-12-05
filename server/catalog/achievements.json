@@ -2033,7 +2033,7 @@
   },
   {
     "id": "stat_world_events_100",
-    "category": "exploration",
+    "category": "world_events",
     "name": "Stormchaser",
     "description": "Complete 100 world events.",
     "tier": "silver",
@@ -2055,7 +2055,7 @@
   },
   {
     "id": "stat_world_events_500",
-    "category": "exploration",
+    "category": "world_events",
     "name": "Restless Defender",
     "description": "Complete 500 world events.",
     "tier": "gold",
@@ -2075,6 +2075,63 @@
       },
       "suffix": {
         "text": "Defender"
+      }
+    }
+  },
+  {
+    "id": "world_event_annihilation",
+    "category": "world_events",
+    "name": "Sunbreaker",
+    "description": "Defeat Annihilation at the Corruption Portal.",
+    "tier": "gold",
+    "points": 5,
+    "icon": {
+      "model": "wynn/skin/hat/face_of_annihilation",
+      "fallback": "minecraft:wither_skeleton_skull"
+    },
+    "trigger": {
+      "type": "worldEvent",
+      "worldEventName": "Annihilation",
+      "amount": 1
+    },
+    "rewards": {
+      "prefix": {
+        "text": "Annie",
+        "runs": [
+          {
+            "text": "Annie",
+            "effect": {
+              "type": "gradient",
+              "colors": [
+                "#B57BFF",
+                "#E2B8FF",
+                "#FF5A4E",
+                "#FF9A66"
+              ],
+              "animated": true,
+              "animation": "breach"
+            }
+          }
+        ]
+      },
+      "suffix": {
+        "text": "Annihilator",
+        "runs": [
+          {
+            "text": "Annihilator",
+            "effect": {
+              "type": "gradient",
+              "colors": [
+                "#B57BFF",
+                "#E2B8FF",
+                "#FF5A4E",
+                "#FF9A66"
+              ],
+              "animated": true,
+              "animation": "breach"
+            }
+          }
+        ]
       }
     }
   },

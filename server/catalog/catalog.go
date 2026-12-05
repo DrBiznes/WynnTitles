@@ -74,6 +74,8 @@ type Trigger struct {
 	Amount        int    `json:"amount,omitempty"`
 	Statistic     string `json:"statistic,omitempty"`
 	RaidName      string `json:"raidName,omitempty"`
+	// WorldEventName is a major world event with its own completion signal.
+	WorldEventName string `json:"worldEventName,omitempty"`
 
 	RaidNames       []string `json:"raidNames,omitempty"`
 	DungeonName     string   `json:"dungeonName,omitempty"`
@@ -131,6 +133,10 @@ var statistics = map[string]bool{
 	"lootruns": true, "caves": true, "worldEvents": true, "completedQuests": true,
 }
 
+// World events the mod can see completed one by one. Wynntils only reports
+// Annihilation; the rest only count toward the worldEvents statistic.
+var worldEvents = map[string]bool{"Annihilation": true}
+
 var professions = map[string]bool{
 	"Woodcutting": true, "Mining": true, "Fishing": true, "Farming": true, "Alchemism": true, "Armouring": true,
 	"Cooking": true, "Jeweling": true, "Scribing": true, "Tailoring": true, "Weaponsmithing": true, "Woodworking": true,
@@ -186,12 +192,13 @@ var palettes = map[string]bool{
 //   - kaleido: mirrored rings of color spin through a drifting gradient as letters slip
 //   - lullaby: the colors rock gently back and forth under a soft glow
 //   - vigil: letters fall until one burns alone, then it relights the word
+//   - breach: a titan rises out of a swirling portal and flings out each arm in turn
 var animations = map[string]bool{
 	"flow": true, "pulse": true, "shimmer": true, "wave": true, "flicker": true, "sparkle": true,
 	"comet": true, "aurora": true, "charge": true, "ripple": true, "converge": true, "oculus": true,
 	"decipher": true, "glitch": true, "eclipse": true, "strike": true, "heartbeat": true, "swell": true,
 	"ascend": true, "reel": true, "prism": true, "phase": true, "undertow": true, "coalesce": true,
-	"kaleido": true, "lullaby": true, "vigil": true,
+	"kaleido": true, "lullaby": true, "vigil": true, "breach": true,
 }
 
 // nativeOnly animations belong to achievements' native styles and are never
@@ -199,7 +206,7 @@ var animations = map[string]bool{
 var nativeOnly = map[string]bool{
 	"decipher": true, "glitch": true, "eclipse": true, "strike": true, "heartbeat": true, "swell": true,
 	"ascend": true, "reel": true, "prism": true, "phase": true, "undertow": true, "coalesce": true,
-	"kaleido": true, "lullaby": true, "vigil": true,
+	"kaleido": true, "lullaby": true, "vigil": true, "breach": true,
 }
 
 var namedColors = map[string]bool{
@@ -349,6 +356,11 @@ func validateTrigger(t *Trigger) error {
 		need("amount", t.Amount > 0)
 		if !statistics[t.Statistic] {
 			return fmt.Errorf("unknown trigger.statistic %q", t.Statistic)
+		}
+	case "worldEvent":
+		need("amount", t.Amount > 0)
+		if !worldEvents[t.WorldEventName] {
+			return fmt.Errorf("unknown trigger.worldEventName %q", t.WorldEventName)
 		}
 	case "dungeon":
 		need("dungeonName", t.DungeonName != "")

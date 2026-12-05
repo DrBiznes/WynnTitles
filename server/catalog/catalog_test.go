@@ -217,6 +217,7 @@ func TestTriggerParameters(t *testing.T) {
 	}
 	good := []string{
 		`{"type": "statistic", "statistic": "wars", "amount": 100}`,
+		`{"type": "worldEvent", "worldEventName": "Annihilation", "amount": 1}`,
 		`{"type": "raidLastStanding", "raidNames": ["The Nameless Anomaly", "The Wartorn Palace"]}`,
 		`{"type": "dungeon", "dungeonName": "Decrepit Sewers", "amount": 1}`,
 		`{"type": "dungeonSet", "dungeonNames": ["Ice Barrows", "Infested Pit"]}`,
@@ -241,6 +242,8 @@ func TestTriggerParameters(t *testing.T) {
 	}
 	bad := []string{
 		`{"type": "statistic", "statistic": "pvpKills", "amount": 1}`,
+		`{"type": "worldEvent", "worldEventName": "Annihilation"}`,
+		`{"type": "worldEvent", "worldEventName": "Thanos Storm", "amount": 1}`,
 		`{"type": "raidLastStanding", "raidNames": ["The Wartorn Palace"]}`,
 		`{"type": "dungeon", "dungeonName": "Decrepit Sewers"}`,
 		`{"type": "dungeonSet", "dungeonNames": ["Ice Barrows"]}`,

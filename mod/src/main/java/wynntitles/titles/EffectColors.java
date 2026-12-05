@@ -140,6 +140,15 @@ public final class EffectColors {
 	private static final float ROCK = 0.22f, GLOW = 0.28f;
 	/** Vigil: when letters start falling and the last is gone, when the word starts relighting and is lit, and how long a letter takes to fall or catch. */
 	private static final float VIGIL_FALL = 0.1f, VIGIL_ALONE = 0.5f, VIGIL_RELIGHT = 0.72f, VIGIL_LIT = 0.86f, VIGIL_SNAP = 0.03f;
+	/**
+	 * Breach: when the titan starts rising, swings its left arm out, then its right, starts holding, and starts
+	 * sinking back; and how far out from the middle its body reaches before the arms swing.
+	 */
+	private static final float BREACH_RISE = 0.22f, BREACH_LEFT = 0.42f, BREACH_RIGHT = 0.56f, BREACH_HOLD = 0.7f,
+			BREACH_SINK = 0.88f, BREACH_BODY = 0.35f;
+	/** Breach: how often a portal letter may spark, in ms, and the share that do. */
+	private static final int BREACH_SPARK_MS = 140;
+	private static final float BREACH_SPARKS = 0.07f;
 
 	/** How a letter is drawn besides its color: as itself, scrambled (obfuscated), or as its Wynnic rune. */
 	public enum Glyph { PLAIN, SCRAMBLED, RUNE }
@@ -261,7 +270,71 @@ public final class EffectColors {
 			case KALEIDO -> kaleido(ramp, position, i, now, cycle);
 			case LULLABY -> Letter.of(lullaby(ramp, position, phase));
 			case VIGIL -> vigil(ramp, position, i, length, phase, now / cycle);
+			case BREACH -> breach(ramp, position, i, length, phase, now);
 		};
+	}
+
+	/**
+	 * Annihilation leaving its portal. The first half of the colors is the portal,
+	 * swirling in toward the middle and spitting sparks; the second half is the
+	 * titan. It rises out of the middle letter, flings its left arm out to the end
+	 * of the word and then its right, the hand bold and white-hot, looms, and sinks
+	 * back from the ends in. No letter is ever scrambled, and only a swinging hand
+	 * is bold, one at a time, so the word barely changes width.
+	 */
+	private static Letter breach(Ramp ramp, float position, int i, int length, float phase, long now) {
+		int last = Math.max(ramp.stops() - 1, 1);
+		float portalEnd = (ramp.stops() / 2 - 1f) / last, titanStart = (ramp.stops() / 2f) / last;
+		boolean left = position <= 0.5f;
+		float reach = Math.abs(position - 0.5f) * 2;
+		float halfSpan = Math.max((length - 1) / 2f, 1);
+
+		// How far from the middle the titan reaches on this side, and whether that edge is moving.
+		float extent;
+		boolean moving = true, arm = false;
+		if (phase < BREACH_RISE) {
+			extent = -1;
+			moving = false;
+		} else if (phase < BREACH_LEFT) {
+			extent = BREACH_BODY * smooth((phase - BREACH_RISE) / (BREACH_LEFT - BREACH_RISE));
+		} else if (phase < BREACH_HOLD) {
+			float from = left ? BREACH_LEFT : BREACH_RIGHT, to = left ? BREACH_RIGHT : BREACH_HOLD;
+			float swing = Math.clamp((phase - from) / (to - from), 0f, 1f);
+			extent = BREACH_BODY + (1.05f - BREACH_BODY) * smooth(swing);
+			moving = arm = swing > 0 && swing < 1;
+		} else if (phase < BREACH_SINK) {
+			extent = 1.05f;
+			moving = false;
+		} else {
+			extent = 1.05f - 1.15f * smooth((phase - BREACH_SINK) / (1 - BREACH_SINK));
+		}
+
+		float inside = (extent - reach) * halfSpan; // letters inside the edge; under 0 is portal
+		if (inside >= 0) {
+			int body = ramp.at(titanStart + (1 - titanStart) * reach);
+			if (moving && inside < 1) {
+				return new Letter(mix(ramp.at(1), WHITE, 0.55f), arm, Glyph.PLAIN);
+			}
+			if (phase >= BREACH_HOLD && phase < BREACH_SINK) {
+				float loom = (float) Math.sin(Math.PI * (phase - BREACH_HOLD) / (BREACH_SINK - BREACH_HOLD));
+				return Letter.of(mix(body, WHITE, 0.25f * loom * loom));
+			}
+			return Letter.of(body);
+		}
+
+		float swirl = 0.5f + 0.5f * (float) Math.sin(2 * Math.PI * (1.2f * reach + 4 * phase));
+		int portal = ramp.at(portalEnd * swirl);
+		if (moving && inside > -1) {
+			return Letter.of(mix(portal, WHITE, 0.35f)); // the portal flares around the titan
+		}
+		if (phase < BREACH_RISE) {
+			// It stirs: the middle of the portal brightens just before it rises.
+			portal = mix(portal, ramp.at(portalEnd), (1 - reach) * smooth(phase / BREACH_RISE));
+		}
+		if (hash01(i, now / BREACH_SPARK_MS) < BREACH_SPARKS) {
+			return Letter.of(mix(ramp.at(portalEnd), WHITE, 0.45f));
+		}
+		return Letter.of(portal);
 	}
 
 	/**

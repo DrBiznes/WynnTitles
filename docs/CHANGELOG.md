@@ -11,11 +11,18 @@ Catalog size is noted where it changed (achievements / points earned, shop items
 
 ---
 
-## 0.21.4 · Unreleased
-**Small adjustments**
+## 0.22.0 · Unreleased
+**World Events and Annihilation**
 
+- **Sunbreaker** (gold) rewards **Annie** and **Annihilator** for defeating Annihilation, both in a native style: portal purples and Annie's reds.
+- A new native-only animation, **breach**: the word swirls as a portal, Annie rises out of the middle, flings out the left arm and then the right with a bold, white-hot hand, looms, and sinks back in. Besides the hand, only colors change: no letter is scrambled.
+- New **World Events** category. **Stormchaser** and **Restless Defender** move there from Exploration, unchanged.
+- A new `worldEvent` trigger takes `worldEventName` and `amount`. Only `Annihilation` is accepted, because Wynntils posts a completion only for Annihilation (`AnnihilationEvent.Completed`). Smaller world events still count toward the `worldEvents` statistic.
+- Wynntils only posts the win to players inside the event radius when it ends. The Wynncraft API does not count Annihilation wins, so only wins seen while the game is running count.
+- Older mod versions show Sunbreaker as needing an update.
 - The animated shop style **Northern Veil** is renamed **Nessak Veil**. Its look and price are unchanged, and players who already bought it keep it.
-- `mod_version` goes from 0.21.3 to 0.21.4.
+- Catalog: 160 → **161 achievements / 571 pts**; shop stays at **65 items** and **678**, now 84.2% earnable.
+- `mod_version` goes from 0.21.3 to 0.22.0.
 
 ## 0.21.3 · 2026-12-04
 **Titles on players from other worlds**
