@@ -1,8 +1,11 @@
 {
 	"required": true,
 	"package": "wynntitles.mixin",
+	"plugin": "wynntitles.mixin.WynnTitlesMixinPlugin",
 	"compatibilityLevel": "JAVA_21",
 	"client": [
+		"AziFemModelMixin",
+		"EntityRendererInvoker",
 		"WynntilsNametagMixin"
 	],
 	"injectors": {

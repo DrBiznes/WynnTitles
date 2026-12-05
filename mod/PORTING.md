@@ -17,6 +17,7 @@ Expect to touch:
 | `mc/WynnFonts.java` | `Style.withFont(new FontDescription.Resource(...))` and the font resource path; 1.21.9 changed fonts from ids to `FontDescription`. |
 | `mc/MojangSession.java` | `services().sessionService().joinServer(...)`. |
 | `mc/Nametags.java`, `mixin/WynntilsNametagMixin.java` | Hooks a **private** Wynntils method and constructs its private `CustomNametag` record. Re-check both after every Wynntils update. |
+| `mc/AziFemModel.java`, `mixin/AziFemModelMixin.java`, `mixin/EntityRendererInvoker.java` | Compatibility with Azi's Fem model (requested by Ace): swaps its copy of the player nametag code for vanilla's `submitNameTag` so Wynntils' nametag event fires. Only applied when that mod is loaded. It has no public source, so re-check against its jar after Minecraft or Azi updates. |
 | `achievements/WynntilsDetectors.java` | Wynntils model APIs. |
 | `WynnTitles.java` | Keybinding registration. |
 

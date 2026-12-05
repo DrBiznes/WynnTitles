@@ -36,6 +36,7 @@ import wynntitles.mc.Commands;
 import wynntitles.mc.Icons;
 import wynntitles.mc.Mc;
 import wynntitles.mc.MojangSession;
+import wynntitles.mc.AziFemModel;
 import wynntitles.mc.Nametags;
 import wynntitles.mc.TitleRenderer;
 import wynntitles.mc.UnlockToast;
@@ -124,6 +125,7 @@ public class WynnTitles implements ClientModInitializer {
 				WynntilsDetectors.eventListeners().forEach(WynntilsMod::registerEventListener);
 				WynntilsMod.registerEventListener(Nametags.eventListener());
 				Nametags.hookPresent();
+				AziFemModel.hookPresent();
 			} catch (Throwable t) {
 				LOGGER.error("Wynntils changed its events; WynnTitles will not load on Wynncraft", t);
 			}
