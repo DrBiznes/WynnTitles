@@ -21,6 +21,8 @@ Catalog size is noted where it changed (achievements / points earned, shop items
 - Wynntils only posts the win to players inside the event radius when it ends. The Wynncraft API does not count Annihilation wins, so only wins seen while the game is running count.
 - Older mod versions show Sunbreaker as needing an update.
 - The animated shop style **Northern Veil** is renamed **Nessak Veil**. Its look and price are unchanged, and players who already bought it keep it.
+- Titles show on players using Azi's Fem model. It cancels the vanilla render and draws the name with its own copy of the nametag code, which skipped Wynntils' nametag event, so titles and Wynntils' own nametag lines vanished. The mixins only apply when Azi's mod is loaded.
+- The mod checks Modrinth once per launch for a newer release, even one for a newer Minecraft, since the mod follows Wynntils onto each one. On the first world join it says so in chat, with links to Modrinth and CurseForge. It's skipped in dev runs and can be turned off with **Check for updates**. Modrinth answers 404 while the project is in review, which counts as no update.
 - Catalog: 160 → **161 achievements / 571 pts**; shop stays at **65 items** and **678**, now 84.2% earnable.
 - `mod_version` goes from 0.21.3 to 0.22.0.
 
