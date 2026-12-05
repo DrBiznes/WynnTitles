@@ -23,6 +23,8 @@
 	"text.autoconfig.wynntitles.option.announceUnlocks.@Tooltip": "Post a chat message when you unlock an achievement.",
 	"text.autoconfig.wynntitles.option.unlockToasts": "Unlock pop-ups",
 	"text.autoconfig.wynntitles.option.unlockToasts.@Tooltip": "Show a pop-up in the corner when you unlock an achievement.",
+	"text.autoconfig.wynntitles.option.checkForUpdates": "Check for updates",
+	"text.autoconfig.wynntitles.option.checkForUpdates.@Tooltip": "Once per launch, check Modrinth for a newer WynnTitles and say so in chat.",
 	"text.autoconfig.wynntitles.option.serverUrl": "Server URL",
 	"text.autoconfig.wynntitles.option.serverUrl.@Tooltip": "Leave blank to use the official server. Changing it logs you in again.",
 	"text.autoconfig.wynntitles.option.previewOwnTitleOnEveryone": "Preview my title on everyone",

@@ -5,9 +5,12 @@ import com.wynntils.core.components.Managers;
 import com.wynntils.core.components.Models;
 import com.wynntils.core.WynntilsMod;
 import com.wynntils.core.mod.event.WynncraftConnectionEvent;
+import java.net.URI;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -15,6 +18,7 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
@@ -28,6 +32,8 @@ import wynntitles.achievements.AchievementTracker;
 import wynntitles.achievements.UnlockBatcher;
 import wynntitles.achievements.WynntilsDetectors;
 import wynntitles.api.ApiClient;
+import wynntitles.api.ApiException;
+import wynntitles.api.ModrinthUpdates;
 import wynntitles.catalog.Catalog;
 import wynntitles.catalog.CatalogStore;
 import wynntitles.catalog.StatsStore;
@@ -58,6 +64,12 @@ public class WynnTitles implements ClientModInitializer {
 	private static AchievementTracker tracker;
 	private static UnlockBatcher unlocks;
 	private static StartupLoader startup;
+	private static ModrinthUpdates updates;
+	private static String modVersion;
+	/** Set once per launch, the first time the player reaches Wynncraft. */
+	private static final AtomicBoolean updateCheckStarted = new AtomicBoolean();
+	/** A newer release waiting to be announced once the player is in a world. */
+	private static final AtomicReference<String> pendingUpdate = new AtomicReference<>();
 
 	private static KeyMapping openKey;
 
@@ -92,6 +104,8 @@ public class WynnTitles implements ClientModInitializer {
 		Path dir = FabricLoader.getInstance().getGameDir().resolve(MOD_ID);
 
 		ApiClient api = new ApiClient(WynnTitlesConfig::resolvedServerUrl, version);
+		modVersion = version;
+		updates = new ModrinthUpdates(version);
 		account = new Account(api, new MojangSession(), dir.resolve("session.json"));
 		catalogs = new CatalogStore(api, dir.resolve("catalog.json"));
 		stats = new StatsStore(api);
@@ -136,6 +150,7 @@ public class WynnTitles implements ClientModInitializer {
 			startup.tick();
 			tracker.tick();
 			unlocks.tick();
+			announceUpdate();
 			while (openKey.consumeClick()) {
 				if (Mc.screen() == null) {
 					Mc.openScreen(new TitlesScreen());
@@ -152,6 +167,51 @@ public class WynnTitles implements ClientModInitializer {
 	/** Loads the catalog and logs in, once per launch; StartupLoader retries a failure. */
 	public static void onWynncraftJoin() {
 		startup.start();
+		checkForUpdates();
+	}
+
+	private static final String MODRINTH_URL = "https://modrinth.com/mod/" + ModrinthUpdates.PROJECT_ID + "/versions";
+	private static final String CURSEFORGE_URL = "https://www.curseforge.com/projects/1777765";
+
+	/** Asks Modrinth once per launch, never in a dev run, where the version is never a release. */
+	private static void checkForUpdates() {
+		if (!WynnTitlesConfig.get().checkForUpdates || FabricLoader.getInstance().isDevelopmentEnvironment()
+				|| !updateCheckStarted.compareAndSet(false, true)) {
+			return;
+		}
+		updates.newerRelease().whenComplete((newer, error) -> {
+			if (error != null) {
+				LOGGER.info("Update check skipped: {}", ApiException.describe(error));
+			} else if (newer == null) {
+				LOGGER.info("WynnTitles {} is the latest release", modVersion);
+			} else {
+				LOGGER.info("WynnTitles {} is available", newer);
+				pendingUpdate.set(newer);
+			}
+		});
+	}
+
+	/** Posts a found update in chat once the player is in a world, where they will see it. */
+	private static void announceUpdate() {
+		if (pendingUpdate.get() == null || !onWynncraftWorld()) {
+			return;
+		}
+		String newer = pendingUpdate.getAndSet(null);
+		if (newer != null) {
+			Mc.chat(Mc.tagged(Component.literal("WynnTitles " + newer + " is out (you have " + modVersion + "). Get it on ")
+					.withStyle(ChatFormatting.GREEN)
+					.append(link("Modrinth", MODRINTH_URL))
+					.append(Component.literal(" or ").withStyle(ChatFormatting.GREEN))
+					.append(link("CurseForge", CURSEFORGE_URL))
+					.append(Component.literal(".").withStyle(ChatFormatting.GREEN))));
+		}
+	}
+
+	private static MutableComponent link(String text, String url) {
+		return Component.literal(text).withStyle(style -> style
+				.withColor(ChatFormatting.AQUA)
+				.withUnderlined(true)
+				.withClickEvent(new ClickEvent.OpenUrl(URI.create(url))));
 	}
 
 	private static boolean onWynncraft() {

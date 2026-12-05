@@ -41,6 +41,10 @@ public class WynnTitlesConfig implements ConfigData {
 	@ConfigEntry.Gui.Tooltip
 	public boolean unlockToasts = true;
 
+	/** Once per launch, asks Modrinth for a newer release and says so in chat. */
+	@ConfigEntry.Gui.Tooltip
+	public boolean checkForUpdates = true;
+
 	@ConfigEntry.Category("advanced")
 	@ConfigEntry.Gui.Tooltip
 	public String serverUrl = "";
