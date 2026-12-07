@@ -11,7 +11,7 @@ Catalog size is noted where it changed (achievements / points earned, shop items
 
 ---
 
-## 0.22.0 · Unreleased
+## 0.22.0 · 2026-12-06
 **World Events and Annihilation**
 
 - **Sunbreaker** (gold) rewards **Annie** and **Annihilator** for defeating Annihilation, both in a native style: portal purples and Annie's reds.
