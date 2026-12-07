@@ -41,7 +41,7 @@ public final class WynnFonts {
 	private WynnFonts() {}
 
 	public static void register() {
-		ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloader(
+		ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(
 				Identifier.fromNamespaceAndPath(WynnTitles.MOD_ID, "fonts"),
 				(ResourceManagerReloadListener) WynnFonts::reload);
 	}

@@ -1,5 +1,6 @@
 package wynntitles.mc.screen;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
@@ -9,7 +10,6 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 import wynntitles.WynnTitles;
 import wynntitles.api.ApiException;
 import wynntitles.api.ApiTypes.Me;
@@ -191,7 +191,7 @@ public class TitlesScreen extends UiScreen {
 	/** Number keys 1 to 4 open the tabs in order. */
 	@Override
 	public boolean keyPressed(KeyEvent event) {
-		int index = event.key() - GLFW.GLFW_KEY_1;
+		int index = event.key() - InputConstants.KEY_1;
 		if (index >= 0 && index < Tab.values().length) {
 			switchTab(Tab.values()[index]);
 			return true;

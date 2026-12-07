@@ -1,7 +1,7 @@
 package wynntitles.gametest;
 
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import wynntitles.catalog.Catalog;
@@ -23,13 +23,13 @@ final class IconGalleryScreen extends Screen {
 	}
 
 	@Override
-	public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+	public void extractBackground(GuiGraphicsExtractor graphics) {
 		graphics.fill(0, 0, width, height, 0xFF201A25);
 	}
 
 	@Override
-	public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-		graphics.drawString(font, "Achievement icons / " + variant + " / page " + page
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		graphics.text(font, "Achievement icons / " + variant + " / page " + page
 				+ "    Framed: catalog icon    Small: fallback item", 12, 12, 0xFFF7C948, false);
 		int cellWidth = (width - 24) / 4;
 		int cellHeight = (height - 40) / 8;
@@ -44,13 +44,13 @@ final class IconGalleryScreen extends Screen {
 							entry.trigger(), entry.rewards())
 					: entry;
 			AchievementIcon.draw(graphics, framed, true, x + 4, y + 4);
-			graphics.renderItem(Icons.stack(new Catalog.Icon(null, entry.icon().fallback())), x + 38, y + 11);
-			graphics.drawString(font, font.plainSubstrByWidth(entry.id(), cellWidth - 64),
+			graphics.item(Icons.stack(new Catalog.Icon(null, entry.icon().fallback())), x + 38, y + 11);
+			graphics.text(font, font.plainSubstrByWidth(entry.id(), cellWidth - 64),
 					x + 60, y + 8, 0xFFFFF4DC, false);
-			graphics.drawString(font, font.plainSubstrByWidth(entry.name(), cellWidth - 64),
+			graphics.text(font, font.plainSubstrByWidth(entry.name(), cellWidth - 64),
 					x + 60, y + 21, 0xFFB3A9A4, false);
 			String model = entry.icon().model();
-			graphics.drawString(font, font.plainSubstrByWidth(model == null ? "Vanilla item" : model,
+			graphics.text(font, font.plainSubstrByWidth(model == null ? "Vanilla item" : model,
 					cellWidth - 12), x + 6, y + 40, 0xFFB3A9A4, false);
 		}
 	}

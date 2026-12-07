@@ -2,7 +2,7 @@ package wynntitles.mc.screen;
 
 import java.util.function.Supplier;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import wynntitles.mc.Mc;
 import wynntitles.mc.screen.ui.Element;
@@ -40,14 +40,14 @@ public class TitleText extends Element {
 	}
 
 	@Override
-	public void draw(GuiGraphics graphics, int mouseX, int mouseY) {
+	public void draw(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
 		Component current = text.get();
 		int offset = centered ? Math.round((width - font().width(current) * scale) / 2) : 0;
 		graphics.pose().pushMatrix();
 		graphics.pose().translate(x + offset, y);
 		graphics.pose().scale(scale, scale);
 		// Since 1.21.6 text colors are ARGB; without an alpha byte the text is invisible.
-		graphics.drawString(font(), current, 0, 0, 0xFF000000 | color, false);
+		graphics.text(font(), current, 0, 0, 0xFF000000 | color, false);
 		graphics.pose().popMatrix();
 	}
 

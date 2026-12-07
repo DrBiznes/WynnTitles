@@ -1,10 +1,11 @@
 package wynntitles.mc;
 
 import java.util.List;
-import net.minecraft.ChatFormatting;
+import java.util.Locale;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
 import wynntitles.config.WynnTitlesConfig;
 import wynntitles.titles.EffectColors;
 import wynntitles.titles.Title;
@@ -93,10 +94,10 @@ public final class TitleRenderer {
 			style = style.withColor(effectColor);
 		} else if (run.color() != null) {
 			Integer hex = parseHex(run.color());
-			ChatFormatting named = ChatFormatting.getByName(run.color());
+			TextColor named = namedColor(run.color());
 			if (hex != null) {
 				style = style.withColor(hex);
-			} else if (named != null && named.isColor()) {
+			} else if (named != null) {
 				style = style.withColor(named);
 			}
 		}
@@ -105,6 +106,25 @@ public final class TitleRenderer {
 				.withUnderlined(run.underlined() ? true : null)
 				.withStrikethrough(run.strikethrough() ? true : null)
 				.withObfuscated(run.obfuscated() && animate ? true : null);
+	}
+
+	/** The 16 named chat colors, which ChatFormatting.getByName used to look up. */
+	private static final List<String> COLOR_NAMES = List.of(
+			"black", "dark_blue", "dark_green", "dark_aqua", "dark_red", "dark_purple", "gold", "gray",
+			"dark_gray", "blue", "green", "aqua", "red", "light_purple", "yellow", "white");
+
+	/**
+	 * A named color, matched the way ChatFormatting.getByName did before 26.4 removed it:
+	 * any case, with anything but letters ignored, so "dark_red" and "DarkRed" both work.
+	 */
+	private static TextColor namedColor(String color) {
+		String clean = color.toLowerCase(Locale.ROOT).replaceAll("[^a-z]", "");
+		for (String name : COLOR_NAMES) {
+			if (name.replace("_", "").equals(clean)) {
+				return TextColor.parseColor(name).result().orElse(null);
+			}
+		}
+		return null;
 	}
 
 	private static Integer parseHex(String color) {

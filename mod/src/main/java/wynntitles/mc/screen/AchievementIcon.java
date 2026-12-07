@@ -1,7 +1,7 @@
 package wynntitles.mc.screen;
 
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import wynntitles.WynnTitles;
 import wynntitles.catalog.Catalog;
@@ -30,19 +30,19 @@ public class AchievementIcon extends Element {
 	}
 
 	@Override
-	public void draw(GuiGraphics graphics, int mouseX, int mouseY) {
+	public void draw(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
 		draw(graphics, achievement, unlocked, x, y);
 	}
 
 	/** Also used by the unlock toast. */
-	public static void draw(GuiGraphics graphics, Catalog.Achievement achievement, boolean unlocked, int x, int y) {
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, frame(achievement.tier()), x, y, WIDTH, HEIGHT);
-		graphics.renderItem(Icons.stack(achievement.icon()), x + ITEM_X, y + ITEM_Y);
+	public static void draw(GuiGraphicsExtractor graphics, Catalog.Achievement achievement, boolean unlocked, int x, int y) {
+		graphics.blitSprite(GuiPipeline.TEXTURED, frame(achievement.tier()), x, y, WIDTH, HEIGHT);
+		graphics.item(Icons.stack(achievement.icon()), x + ITEM_X, y + ITEM_Y);
 		if (!unlocked) {
 			// Items draw after sprites in the same stratum, so shade on the next one.
 			// The shade is hex shaped, so it darkens the item without the border.
 			graphics.nextStratum();
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, LOCKED_SHADE, x, y, WIDTH, HEIGHT);
+			graphics.blitSprite(GuiPipeline.TEXTURED, LOCKED_SHADE, x, y, WIDTH, HEIGHT);
 		}
 	}
 

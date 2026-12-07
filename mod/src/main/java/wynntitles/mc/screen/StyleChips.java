@@ -8,7 +8,7 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
@@ -70,7 +70,7 @@ final class StyleChips {
 		}
 
 		/** Draws one of this tier's sprites, tinted if it is prismatic. */
-		void draw(GuiGraphics graphics, Identifier sprite, Element c) {
+		void draw(GuiGraphicsExtractor graphics, Identifier sprite, Element c) {
 			if (this == PRISMATIC) {
 				float t = (System.currentTimeMillis() % PRISM_CYCLE_MS) / (float) PRISM_CYCLE_MS;
 				WynnUi.blit(graphics, sprite, c.x(), c.y(), c.width(), c.height(), EffectColors.rainbow(t));
@@ -324,7 +324,7 @@ final class StyleChips {
 			}
 
 			@Override
-			public void draw(GuiGraphics graphics, int mouseX, int mouseY) {
+			public void draw(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
 				WynnUi.blit(graphics, OWNED, x, y, width, height);
 			}
 		};
@@ -340,7 +340,7 @@ final class StyleChips {
 		}
 
 		@Override
-		public void draw(GuiGraphics graphics, int mouseX, int mouseY) {
+		public void draw(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
 			graphics.fill(x, y, x + width, y + height, 0xFFB3A9A4);
 			graphics.fill(x + 1, y + 1, x + width - 1, y + height - 1, 0xFF000000 | color);
 		}

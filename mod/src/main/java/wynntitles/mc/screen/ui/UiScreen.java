@@ -4,11 +4,10 @@ import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 
 /**
  * A screen drawn as one fixed-size picture, the root element, centred in the
@@ -60,14 +59,16 @@ public abstract class UiScreen extends Screen {
 	}
 
 	@Override
-	public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+	public void extractBackground(GuiGraphicsExtractor graphics) {
 		// Darken the world without the menu blur; the panel is the focus.
-		renderTransparentBackground(graphics);
+		extractTransparentBackground(graphics);
 	}
 
 	@Override
-	public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-		super.render(graphics, mouseX, mouseY, partialTick);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
+		int mouseX = graphics.mouseX();
+		int mouseY = graphics.mouseY();
 		fit();
 		animate();
 		root.measure(artWidth, artHeight);
@@ -163,7 +164,7 @@ public abstract class UiScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-		if (event.button() != GLFW.GLFW_MOUSE_BUTTON_LEFT || root == null) {
+		if (!event.isLeftMouse() || root == null) {
 			return super.mouseClicked(event, doubleClick);
 		}
 		double artX = toArtX(event.x());

@@ -3,7 +3,7 @@ package wynntitles.mc.screen;
 import java.util.Comparator;
 import java.util.List;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 import wynntitles.catalog.Catalog;
 import wynntitles.mc.WynnFonts;
@@ -34,14 +34,14 @@ public final class UnlockToastArt {
 
 	private UnlockToastArt() {}
 
-	public static void draw(GuiGraphics graphics, Font font, List<Catalog.Achievement> unlocked, int width, int height) {
+	public static void draw(GuiGraphicsExtractor graphics, Font font, List<Catalog.Achievement> unlocked, int width, int height) {
 		WynnUi.blit(graphics, BACKGROUND, 0, 0, width, height);
 		AchievementIcon.draw(graphics, headline(unlocked), true, ICON_X, (height - AchievementIcon.HEIGHT) / 2);
 		// Colours are ARGB since 1.21.6; the palette is RGB.
 		int room = width - TEXT_X - TEXT_RIGHT;
 		String title = font.width(WynnFonts.small(title(unlocked))) <= room ? title(unlocked) : shortTitle(unlocked);
-		graphics.drawString(font, WynnFonts.small(title), TEXT_X, TITLE_Y, 0xFF000000 | WynnUi.GOLD, false);
-		graphics.drawString(font, WynnFonts.body(fit(font, body(unlocked), room)),
+		graphics.text(font, WynnFonts.small(title), TEXT_X, TITLE_Y, 0xFF000000 | WynnUi.GOLD, false);
+		graphics.text(font, WynnFonts.body(fit(font, body(unlocked), room)),
 				TEXT_X, NAME_Y, 0xFF000000 | WynnUi.TEXT, false);
 	}
 

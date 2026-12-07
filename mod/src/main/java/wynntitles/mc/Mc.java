@@ -33,17 +33,17 @@ public final class Mc {
 	}
 
 	public static Screen screen() {
-		return client().screen;
+		return client().gui.screen();
 	}
 
 	public static void openScreen(Screen screen) {
-		run(() -> client().setScreen(screen));
+		run(() -> client().gui.setScreen(screen));
 	}
 
 	public static void chat(Component message) {
 		run(() -> {
 			if (client().player != null) {
-				client().gui.getChat().addMessage(message);
+				client().gui.hud.getChat().addClientSystemMessage(message);
 			}
 		});
 	}
@@ -62,7 +62,7 @@ public final class Mc {
 	}
 
 	public static void toast(Toast toast) {
-		run(() -> client().getToastManager().addToast(toast));
+		run(() -> client().gui.toastManager().addToast(toast));
 	}
 
 	/** Shows tooltip when the chat text is hovered (HoverEvent became records in 1.21.5). */

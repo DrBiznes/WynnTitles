@@ -14,7 +14,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
@@ -23,7 +23,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.SubscribeEvent;
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import wynntitles.account.Account;
@@ -125,10 +124,10 @@ public class WynnTitles implements ClientModInitializer {
 		Commands.register();
 		Icons.register();
 		WynnFonts.register();
-		openKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+		openKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 				"key.wynntitles.open",
-				InputConstants.Type.KEYSYM,
-				GLFW.GLFW_KEY_GRAVE_ACCENT,
+				InputConstants.Type.KEYBOARD,
+				InputConstants.KEY_GRAVE,
 				KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"))));
 
 		// Only contact the WynnTitles server on Wynncraft, not on every world or server.

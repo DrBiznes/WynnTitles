@@ -34,7 +34,7 @@ public final class Icons {
 	private Icons() {}
 
 	public static void register() {
-		ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloader(
+		ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(
 				Identifier.fromNamespaceAndPath(WynnTitles.MOD_ID, "icons"),
 				(ResourceManagerReloadListener) Icons::reload);
 	}

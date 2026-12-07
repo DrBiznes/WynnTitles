@@ -7,7 +7,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
@@ -18,7 +18,7 @@ import wynntitles.mc.AziFemModel;
  *
  * <p>That mod cancels LivingEntityRenderer#submit and draws players itself,
  * including its own copy of the player nametag code. The copy skips
- * AvatarRenderer#submitNameTag, where Wynntils fires the event our title hangs
+ * AvatarRenderer#submitNameDisplay, where Wynntils fires the event our title hangs
  * off, so titles (and Wynntils' own nametag lines) vanished for its players.
  * This swaps its copy for the vanilla call. See {@link AziFemModel}.
  *

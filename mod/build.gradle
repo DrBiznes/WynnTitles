@@ -1,7 +1,6 @@
 plugins {
-	// Minecraft 26.1+ is unobfuscated: switch to "net.fabricmc.fabric-loom" and
-	// drop the "mod" prefix from configurations. See PORTING.md.
-	id "net.fabricmc.fabric-loom-remap" version "${loom_version}"
+	// Minecraft 26.x is unobfuscated: no mappings, no remapping. See PORTING.md.
+	id "net.fabricmc.fabric-loom" version "${loom_version}"
 }
 
 version = project.mod_version
@@ -14,9 +13,12 @@ base {
 repositories {
 	maven { url = "https://maven.shedaniel.me/" }
 	maven { url = "https://maven.terraformersmc.com/" }
+	// Temporary: local build of the Wynntils 26.4 branch. Switch back to Modrinth Maven
+	// ("https://api.modrinth.com/maven", group "maven.modrinth") once Wynntils publishes
+	// a 26.4 release.
 	exclusiveContent {
-		forRepository { maven { url = "https://api.modrinth.com/maven" } }
-		filter { includeGroup "maven.modrinth" }
+		forRepository { mavenLocal() }
+		filter { includeGroup "com.wynntils" }
 	}
 }
 
@@ -55,21 +57,23 @@ loom.runs.configureEach {
 
 dependencies {
 	minecraft "com.mojang:minecraft:${minecraft_version}"
-	mappings loom.officialMojangMappings()
-	modImplementation "net.fabricmc:fabric-loader:${loader_version}"
-	modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+	implementation "net.fabricmc:fabric-loader:${loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
 
 	// Players install Wynntils themselves; we only compile against it.
-	modCompileOnly "maven.modrinth:wynntils:${wynntils_version_id}"
-	modLocalRuntime "maven.modrinth:wynntils:${wynntils_version_id}"
+	compileOnly "com.wynntils:wynntils-fabric:${wynntils_version}"
+	localRuntime "com.wynntils:wynntils-fabric:${wynntils_version}"
 
-	modApi("me.shedaniel.cloth:cloth-config-fabric:${cloth_config_version}") {
+	// Temporary: Cloth Config has no 26.4 build yet. Compile against the 26.3 build (its
+	// fabric.mod.json accepts minecraft >=26.3) and keep bundling it, but leave it off the
+	// dev runtime. Once a 26.4 build exists, go back to `modApi`-style `api(...)`.
+	compileOnly("me.shedaniel.cloth:cloth-config-fabric:${cloth_config_version}") {
 		exclude group: "net.fabricmc.fabric-api"
 	}
 	include "me.shedaniel.cloth:cloth-config-fabric:${cloth_config_version}"
 
-	modCompileOnly "com.terraformersmc:modmenu:${modmenu_version}"
-	modLocalRuntime "com.terraformersmc:modmenu:${modmenu_version}"
+	compileOnly "com.terraformersmc:modmenu:${modmenu_version}"
+	localRuntime "com.terraformersmc:modmenu:${modmenu_version}"
 
 	testImplementation "org.junit.jupiter:junit-jupiter:5.13.4"
 	testRuntimeOnly "org.junit.platform:junit-platform-launcher"

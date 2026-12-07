@@ -1,5 +1,6 @@
 package wynntitles.achievements;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.handlers.container.ContainerQueryException;
 import com.wynntils.handlers.container.scriptedquery.QueryStep;
@@ -12,7 +13,6 @@ import com.wynntils.utils.wynn.InventoryUtils;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import java.util.Objects;
 import net.minecraft.world.item.ItemStack;
-import org.lwjgl.glfw.GLFW;
 import wynntitles.WynnTitles;
 
 /**
@@ -50,7 +50,7 @@ final class ContentBookFilter {
 					scans.restoreFailed(System.currentTimeMillis());
 				})
 				.then(openBook())
-				.repeat(this::needsClick, QueryStep.clickOnSlot(FILTER_SLOT, () -> GLFW.GLFW_MOUSE_BUTTON_LEFT)
+				.repeat(this::needsClick, QueryStep.clickOnSlot(FILTER_SLOT, () -> InputConstants.MOUSE_BUTTON_LEFT)
 						.verifyContentChange(this::filterChanged))
 				.execute(scans::filterRestored)
 				.build()

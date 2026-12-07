@@ -1,6 +1,6 @@
 package wynntitles.mc;
 
-import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal;
+import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
 
 import com.mojang.brigadier.context.CommandContext;
 import java.net.URI;

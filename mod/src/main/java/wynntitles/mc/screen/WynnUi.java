@@ -1,9 +1,10 @@
 package wynntitles.mc.screen;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
@@ -76,13 +77,13 @@ final class WynnUi {
 		return (graphics, e) -> blit(graphics, sprite, e.x(), e.y(), e.width(), e.height());
 	}
 
-	static void blit(GuiGraphics graphics, Identifier sprite, int x, int y, int width, int height) {
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, width, height);
+	static void blit(GuiGraphicsExtractor graphics, Identifier sprite, int x, int y, int width, int height) {
+		graphics.blitSprite(GuiPipeline.TEXTURED, sprite, x, y, width, height);
 	}
 
 	/** Like blit, with the sprite's colors multiplied by an RGB tint, for sprites drawn in greys to be tinted. */
-	static void blit(GuiGraphics graphics, Identifier sprite, int x, int y, int width, int height, int tint) {
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, width, height, 0xFF000000 | tint);
+	static void blit(GuiGraphicsExtractor graphics, Identifier sprite, int x, int y, int width, int height, int tint) {
+		graphics.blitSprite(GuiPipeline.TEXTURED, sprite, x, y, width, height, 0xFF000000 | tint);
 	}
 
 	static Label label(Component text, int color) {
@@ -125,15 +126,15 @@ final class WynnUi {
 	}
 
 	static void playClick() {
-		play(SoundEvents.UI_BUTTON_CLICK.value(), 1f);
+		play(SoundEvents.UI_BUTTON_CLICK, 1f);
 	}
 
 	static void playPageTurn() {
 		play(SoundEvents.BOOK_PAGE_TURN, 1f);
 	}
 
-	private static void play(SoundEvent sound, float pitch) {
-		Mc.client().getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch));
+	private static void play(Holder<SoundEvent> sound, float pitch) {
+		Mc.client().getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, 0.25f));
 	}
 
 	/**
@@ -168,11 +169,11 @@ final class WynnUi {
 		}
 
 		@Override
-		public void draw(GuiGraphics graphics, int mouseX, int mouseY) {
+		public void draw(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
 			blit(graphics, !active ? BUTTON_DISABLED : hovered() ? BUTTON_HOVER : BUTTON, x, y, width, height);
 			Font font = Mc.client().font;
 			int sink = active && pressed() ? 1 : 0;
-			graphics.drawString(font, text, x + (width - font.width(text)) / 2, y + (height - 8) / 2 + sink,
+			graphics.text(font, text, x + (width - font.width(text)) / 2, y + (height - 8) / 2 + sink,
 					0xFFFFFFFF, false);
 		}
 	}

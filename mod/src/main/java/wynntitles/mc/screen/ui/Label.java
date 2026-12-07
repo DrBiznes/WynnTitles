@@ -3,7 +3,7 @@ package wynntitles.mc.screen.ui;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 
@@ -63,13 +63,13 @@ public class Label extends Element {
 	}
 
 	@Override
-	public void draw(GuiGraphics graphics, int mouseX, int mouseY) {
+	public void draw(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
 		// One device pixel down sits text a little better in its box.
 		graphics.pose().pushMatrix();
 		graphics.pose().translate(0, UiScreen.devicePixel());
 		for (int i = 0; i < lines.size(); i++) {
 			// Since 1.21.6 text colors are ARGB; without an alpha byte the text is invisible.
-			graphics.drawString(font(), lines.get(i), x, y + i * (font().lineHeight + LINE_SPACING),
+			graphics.text(font(), lines.get(i), x, y + i * (font().lineHeight + LINE_SPACING),
 					0xFF000000 | color, false);
 		}
 		graphics.pose().popMatrix();

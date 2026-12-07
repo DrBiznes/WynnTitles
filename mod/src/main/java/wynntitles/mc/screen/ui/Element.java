@@ -1,7 +1,7 @@
 package wynntitles.mc.screen.ui;
 
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
 /**
@@ -117,7 +117,7 @@ public abstract class Element {
 	}
 
 	/** The mouse position is in the screen's pixels. */
-	public abstract void draw(GuiGraphics graphics, int mouseX, int mouseY);
+	public abstract void draw(GuiGraphicsExtractor graphics, int mouseX, int mouseY);
 
 	public boolean contains(double mouseX, double mouseY) {
 		return mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + height;

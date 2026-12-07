@@ -8,7 +8,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import wynntitles.WynnTitles;
 import wynntitles.mixin.EntityRendererInvoker;
 
@@ -18,7 +18,7 @@ import wynntitles.mixin.EntityRendererInvoker;
  *
  * <p>Azi's mod cancels LivingEntityRenderer#submit for players and draws its own
  * model, then draws the name with its own copy of vanilla's player nametag code.
- * That copy never reaches AvatarRenderer#submitNameTag, where Wynntils fires
+ * That copy never reaches AvatarRenderer#submitNameDisplay, where Wynntils fires
  * PlayerNametagRenderEvent, so neither our title nor Wynntils' own nametag lines
  * showed on those players. AziFemModelMixin replaces the copy with the vanilla
  * call, which draws the same score line and name when Wynntils adds nothing.
@@ -59,7 +59,7 @@ public final class AziFemModel {
 			return true;
 		}
 		try {
-			((EntityRendererInvoker) renderer).wynntitles$submitNameTag(state, poseStack, collector, camera);
+			((EntityRendererInvoker) renderer).wynntitles$submitNameDisplay(state, poseStack, collector, camera);
 			return true;
 		} catch (Throwable t) {
 			// Rendering crashes the game on anything thrown, so fall back to Azi's code instead.

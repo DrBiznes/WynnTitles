@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import net.minecraft.resources.Identifier;
@@ -304,7 +304,7 @@ final class AchievementsPage {
 		}
 
 		@Override
-		public void draw(GuiGraphics graphics, int mouseX, int mouseY) {
+		public void draw(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
 			WynnUi.blit(graphics, TROUGH, x, y, width, height);
 			int fill = Math.round((width - 2) * progress);
 			if (fill > 0) {

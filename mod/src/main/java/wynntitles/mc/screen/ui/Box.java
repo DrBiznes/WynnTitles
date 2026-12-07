@@ -3,7 +3,7 @@ package wynntitles.mc.screen.ui;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
 /**
@@ -234,7 +234,7 @@ public class Box extends Element {
 	}
 
 	@Override
-	public void draw(GuiGraphics graphics, int mouseX, int mouseY) {
+	public void draw(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
 		if (background != null) {
 			background.paint(graphics, this);
 		}

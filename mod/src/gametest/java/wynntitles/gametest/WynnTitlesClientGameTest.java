@@ -1,6 +1,7 @@
 package wynntitles.gametest;
 
 import com.mojang.authlib.GameProfile;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.wynntils.core.components.Managers;
 import com.wynntils.core.components.Models;
 import com.wynntils.core.persisted.config.Config;
@@ -75,7 +76,7 @@ public class WynnTitlesClientGameTest implements FabricClientGameTest {
 		String dummyTitle = seedDummy(api, dummyAchievement);
 
 		try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
-			singleplayer.getClientWorld().waitForChunksRender();
+			singleplayer.getConnection().waitForChunksRender();
 			singleplayer.getServer().runCommand("time set noon");
 			singleplayer.getServer().runCommand("weather clear");
 			singleplayer.getServer().runCommand("gamerule doDaylightCycle false");
@@ -155,8 +156,8 @@ public class WynnTitlesClientGameTest implements FabricClientGameTest {
 			screenshotWindowSizes(context);
 
 			context.setScreen(() -> null);
-			context.runOnClient(client -> client.getToastManager().clear());
-			context.runOnClient(client -> client.getToastManager().addToast(new UnlockToast(ownAchievement)));
+			context.runOnClient(client -> client.gui.toastManager().clear());
+			context.runOnClient(client -> client.gui.toastManager().addToast(new UnlockToast(ownAchievement)));
 			// Let the toast slide in fully before the shot.
 			context.waitTicks(30);
 			context.takeScreenshot("wynntitles-unlock-toast");
@@ -193,7 +194,7 @@ public class WynnTitlesClientGameTest implements FabricClientGameTest {
 			client.options.updateResourcePacks(packs);
 			return client.reloadResourcePacks();
 		});
-		context.waitFor(client -> reload.isDone() && client.getOverlay() == null, TIMEOUT_TICKS);
+		context.waitFor(client -> reload.isDone() && client.gui.overlay() == null, TIMEOUT_TICKS);
 		context.runOnClient(client -> {
 			check(WynnFonts.loaded(), "the Wynncraft pack should provide its fonts");
 			for (Catalog.Achievement entry : catalog.achievements()) {
@@ -219,8 +220,8 @@ public class WynnTitlesClientGameTest implements FabricClientGameTest {
 		context.waitTicks(20);
 		screenshot(context, "wynntitles-achievements-tab-wynnpack");
 		context.setScreen(() -> null);
-		context.runOnClient(client -> client.getToastManager().clear());
-		context.runOnClient(client -> client.getToastManager().addToast(new UnlockToast(achievement)));
+		context.runOnClient(client -> client.gui.toastManager().clear());
+		context.runOnClient(client -> client.gui.toastManager().addToast(new UnlockToast(achievement)));
 		context.waitTicks(30);
 		context.takeScreenshot("wynntitles-unlock-toast-wynnpack");
 		context.runOnClient(client -> check(WynnFonts.pillsLoaded(), "the Wynncraft pack should provide its chat pills"));
@@ -240,7 +241,7 @@ public class WynnTitlesClientGameTest implements FabricClientGameTest {
 		context.setScreen(() -> null);
 		context.runOnClient(client -> client.options.guiScale().set(scale));
 		context.getInput().resizeWindow(size[0], size[1]);
-		context.runOnClient(client -> client.gui.getChat().clearMessages(true));
+		context.runOnClient(client -> client.gui.hud.getChat().clearMessages(true));
 		for (Catalog.ShopItem item : fonts) {
 			if (variant.equals("wynnpack")) context.runOnClient(client -> {
 				check(WynnFonts.available(item.font()), item.font() + " must load");
@@ -254,12 +255,12 @@ public class WynnTitlesClientGameTest implements FabricClientGameTest {
 			var title = wynntitles.titles.Title.of(catalog.restyle(new wynntitles.titles.TitleWord("Wynn Hero 123", null), style), null);
 			context.runOnClient(client -> {
 				WynnTitles.titles().put(offlineUuid(DUMMY_NAME), title);
-				client.gui.getChat().addMessage(Component.literal(item.name() + ": ").append(wynntitles.mc.TitleRenderer.render(title)));
+				client.gui.hud.getChat().addClientSystemMessage(Component.literal(item.name() + ": ").append(wynntitles.mc.TitleRenderer.render(title)));
 			});
 			context.waitTicks(3);
 			screenshot(context, "wynntitles-font-nametag-" + item.id() + "-" + variant);
 		}
-		context.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_T);
+		context.getInput().pressKey(InputConstants.KEY_T);
 		context.waitTicks(5);
 		screenshot(context, "wynntitles-font-chat-" + variant);
 		context.setScreen(TitlesScreen::shop);
@@ -350,7 +351,7 @@ public class WynnTitlesClientGameTest implements FabricClientGameTest {
 		context.waitTicks(5);
 		screenshot(context, "wynntitles-config");
 		context.runOnClient(client -> {
-			AbstractConfigScreen screen = (AbstractConfigScreen) client.screen;
+			AbstractConfigScreen screen = (AbstractConfigScreen) client.gui.screen();
 			for (List<AbstractConfigEntry<?>> entries : screen.getCategorizedEntries().values()) {
 				for (AbstractConfigEntry<?> entry : entries) {
 					String name = entry.getFieldName().getString();
@@ -367,9 +368,9 @@ public class WynnTitlesClientGameTest implements FabricClientGameTest {
 	private static void screenshotUnlockSummary(ClientGameTestContext context, Catalog catalog) {
 		List<Catalog.Achievement> batch = catalog.achievements().subList(0, 23);
 		context.runOnClient(client -> {
-			client.getToastManager().clear();
-			client.getToastManager().addToast(new UnlockToast(batch));
-			client.gui.getChat().clearMessages(false);
+			client.gui.toastManager().clear();
+			client.gui.toastManager().addToast(new UnlockToast(batch));
+			client.gui.hud.getChat().clearMessages(false);
 			Mc.chat(WynnTitles.unlockSummary(batch));
 		});
 		context.waitTicks(30);
@@ -378,7 +379,7 @@ public class WynnTitlesClientGameTest implements FabricClientGameTest {
 
 	private static void screenshotChat(ClientGameTestContext context, Catalog.Achievement achievement, String name) {
 		context.runOnClient(client -> {
-			client.gui.getChat().clearMessages(false);
+			client.gui.hud.getChat().clearMessages(false);
 			Mc.chat(WynnTitles.unlockMessage(achievement));
 			Mc.chat(Mc.tagged(Component.literal("Reloaded titles and achievements.").withStyle(ChatFormatting.GREEN)));
 		});
@@ -390,7 +391,7 @@ public class WynnTitlesClientGameTest implements FabricClientGameTest {
 	private static void screenshotProgressTooltip(ClientGameTestContext context) {
 		context.setScreen(() -> TitlesScreen.achievements(a -> true, a -> "37 / 100 levels"));
 		context.waitTicks(20);
-		double[] pos = context.computeOnClient(client -> ((TitlesScreen) client.screen).tooltipTarget());
+		double[] pos = context.computeOnClient(client -> ((TitlesScreen) client.gui.screen()).tooltipTarget());
 		check(pos != null, "a locked achievement should have a progress tooltip");
 		context.getInput().setCursorPos(pos[0], pos[1]);
 		context.waitTicks(5);
@@ -606,7 +607,7 @@ public class WynnTitlesClientGameTest implements FabricClientGameTest {
 
 	/** Clears toasts (Wynntils posts a few on startup) so they do not cover the UI. */
 	private static void screenshot(ClientGameTestContext context, String name) {
-		context.runOnClient(client -> client.getToastManager().clear());
+		context.runOnClient(client -> client.gui.toastManager().clear());
 		context.waitTick();
 		context.takeScreenshot(name);
 	}

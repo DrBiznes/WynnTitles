@@ -1,7 +1,7 @@
 package wynntitles.mc.screen.ui;
 
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
  * Scrolls one child up and down inside its padding. The wheel glides there
@@ -17,7 +17,7 @@ public class ScrollView extends Element {
 
 	@FunctionalInterface
 	public interface Scrollbar {
-		void paint(GuiGraphics graphics, int thumbX, int thumbY, int thumbWidth, int thumbHeight,
+		void paint(GuiGraphicsExtractor graphics, int thumbX, int thumbY, int thumbWidth, int thumbHeight,
 				int trackX, int trackY, int trackWidth, int trackHeight);
 	}
 
@@ -95,7 +95,7 @@ public class ScrollView extends Element {
 	}
 
 	@Override
-	public void draw(GuiGraphics graphics, int mouseX, int mouseY) {
+	public void draw(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
 		if (background != null) {
 			background.paint(graphics, this);
 		}

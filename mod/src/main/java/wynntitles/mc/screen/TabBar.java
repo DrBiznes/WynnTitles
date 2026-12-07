@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import wynntitles.mc.Mc;
 import wynntitles.mc.WynnFonts;
@@ -75,7 +75,7 @@ final class TabBar extends Element {
 	}
 
 	@Override
-	public void draw(GuiGraphics graphics, int mouseX, int mouseY) {
+	public void draw(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
 		int current = selected.getAsInt();
 		if (current != shown) {
 			// The first frame has nowhere to glide from.
@@ -106,7 +106,7 @@ final class TabBar extends Element {
 		for (int i = 0; i < labels.size(); i++) {
 			// The name turns gold once the frame has arrived.
 			boolean gold = i == current && t > 0.5f;
-			graphics.drawString(font, labels.get(i), tabX[i] + TAB_LEFT, tabY + TEXT_TOP,
+			graphics.text(font, labels.get(i), tabX[i] + TAB_LEFT, tabY + TEXT_TOP,
 					0xFF000000 | (gold ? WynnUi.GOLD : WynnUi.TEXT), false);
 		}
 		graphics.pose().popMatrix();

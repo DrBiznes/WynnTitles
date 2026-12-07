@@ -2,7 +2,7 @@ package wynntitles.mc;
 
 import java.util.List;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.toasts.Toast;
 import net.minecraft.client.gui.components.toasts.ToastManager;
 import wynntitles.catalog.Catalog;
@@ -44,7 +44,7 @@ public class UnlockToast implements Toast {
 	}
 
 	@Override
-	public void render(GuiGraphics graphics, Font font, long elapsedMs) {
+	public void extractRenderState(GuiGraphicsExtractor graphics, Font font, long elapsedMs) {
 		UnlockToastArt.draw(graphics, font, unlocked, width(), height());
 	}
 }
